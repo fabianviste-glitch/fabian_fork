@@ -34,5 +34,27 @@ jobs:
       - name: Build Maven sans les tests
         run: mvn clean package -DskipTests
 
+  test:
+    name: Run Tests
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.1.0
+      - name: Setup Java JDK
+        uses: actions/setup-java@v6.2.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Cache
+        uses: actions/cache@v5.1.0
+        with:
+          path: ${{github.workspace}}/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+      - name: Afficher DEPLOY_ENV
+        run: echo "DEPLOY_ENV = $DEPLOY_ENV"
+      - name: Tests unitaires
+        run: mvn test
+
   
     
